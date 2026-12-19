@@ -1,7 +1,7 @@
-package com.orange.pages;
+package pages;
 
-import com.orange.utilities.BrowserUtils;
-import com.orange.utilities.Driver;
+import utils.BrowserUtils;
+import utils.Driver;
 import org.junit.Assert;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;

@@ -1,13 +1,13 @@
-package com.orange.stepdefs;
+package steps;
 
-import com.orange.pages.LoginPage;
-import com.orange.pages.PIMPage;
-import com.orange.utilities.BrowserUtils;
-import com.orange.utilities.ConfigurationReader;
-import com.orange.utilities.Driver;
+import pages.LoginPage;
+import pages.PIMPage;
+import utils.BrowserUtils;
+import utils.ConfigurationReader;
+import utils.Driver;
 import io.cucumber.java.en.Given;
-import io.cucumber.java.en.When;
 import io.cucumber.java.en.Then;
+import io.cucumber.java.en.When;
 import org.junit.Assert;
 
 public class PIMStepDefs {

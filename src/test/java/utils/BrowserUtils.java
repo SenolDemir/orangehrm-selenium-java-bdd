@@ -1,4 +1,4 @@
-package com.orange.utilities;
+package utils;
 
 import org.junit.Assert;
 import org.openqa.selenium.*;

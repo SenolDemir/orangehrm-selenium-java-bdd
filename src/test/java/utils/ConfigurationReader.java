@@ -1,6 +1,6 @@
-package com.orange.utilities;
+package utils;
 
-import java.io.FileInputStream;
+import java.io.InputStream;
 import java.util.Properties;
 
 public class ConfigurationReader {
@@ -10,16 +10,12 @@ public class ConfigurationReader {
 
     static {
 
-        try {
-            String path = "configuration.properties";
-            FileInputStream input = new FileInputStream(path);
+        try (InputStream input = ConfigurationReader.class.getClassLoader()
+                .getResourceAsStream("configuration.properties")) {
             properties = new Properties();
             properties.load(input);
-
-            input.close();
         } catch (Exception e) {
             e.printStackTrace();
-
         }
     }
 

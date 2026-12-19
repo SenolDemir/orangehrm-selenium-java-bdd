@@ -1,7 +1,7 @@
-package com.orange.stepdefs;
+package steps;
 
-import com.orange.utilities.ConfigurationReader;
-import com.orange.utilities.Driver;
+import utils.ConfigurationReader;
+import utils.Driver;
 import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import io.cucumber.java.Scenario;

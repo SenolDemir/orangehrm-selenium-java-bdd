@@ -1,6 +1,6 @@
-package com.orange.pages;
+package pages;
 
-import com.orange.utilities.Driver;
+import utils.Driver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
