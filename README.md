@@ -9,72 +9,108 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 
-- Build Tool: Maven
-- Test Framework: Cucumber BDD (with JUnit Assertions)
-- Framework design is based on Page Object Model and Singleton Pattern
+UI test automation for the [OrangeHRM demo app](https://opensource-demo.orangehrmlive.com/web/index.php/auth/login), written as Cucumber BDD scenarios on top of Selenium WebDriver.
 
-## System Requirements
-Java 8+ JDK  
-Apache Maven (to be able to run tests by command line)  
-Docker (in case of Dockerization of test project)
+## Tech Stack
+- Java 21, Maven
+- Selenium WebDriver, Cucumber (BDD), JUnit Platform Suite (runners) and JUnit assertions
+- JavaFaker for test data
+- maven-cucumber-reporting for HTML reports
+- Design: Page Object Model, Singleton-style thread-local `Driver`
 
-## Recommended Plugin for IDE (for IntelliJ IDEA)
-1 - Cucumber for Java from JetBrains  
-2 - Gherkin from JetBrains
+## Covered Features
+| Feature | Tag | File |
+|---|---|---|
+| Login (valid and invalid credentials) | `@login` | `src/test/resources/features/login.feature` |
+| PIM - add new employees | `@pim` | `src/test/resources/features/pim.feature` |
 
-## Environment
-https://opensource-demo.orangehrmlive.com/web/index.php/auth/login
+## Project Structure
+```
+src/test
+├── java
+│   ├── pages     # Page objects (Login, Dashboard, PIM)
+│   ├── steps     # Step definitions and Hooks (setup, screenshot on failure, teardown)
+│   ├── runners   # TestRunner and FailedTestRunner
+│   └── utils     # Driver, ConfigurationReader, BrowserUtils
+└── resources
+    ├── features  # Gherkin feature files
+    └── configuration.properties
+```
 
-## Running Test
+## Prerequisites
+- JDK 21
+- Apache Maven 3.9+
+- A browser supported below (Chrome by default)
+- Docker (optional, for containerized runs)
 
+Recommended IntelliJ IDEA plugins: **Cucumber for Java** and **Gherkin** (both from JetBrains).
 
-### Failed Test Runner
-Within Maven Life Cycle failed tests will be re-run.  
-Als this file can be used to re-run failed tests.
+## Configuration
+`src/test/resources/configuration.properties`:
 
+| Key | Description |
+|---|---|
+| `browser` | Default browser |
+| `url` | Application login URL |
+| `username` / `password` | Credentials used by the tests |
 
-## Report Generation
-To generate "HTML Maven Cucumber Report":
-- open Maven right side panel
-- double Click Project's Lifecycle
-- click "verify"
-- or in the root folder of project give the command `mvn verify`
+The browser can be overridden from the command line with `-Dbrowser=<value>`.  
+Supported values: `chrome`, `chrome-headless`, `firefox`, `firefox-headless`, `edge` (Windows only), `ie` (Windows only), `safari` (macOS only), `remote_chrome` (Selenium at `http://localhost:4444`).
 
-### Report Locations
-**Default Cucumber HTLM Reports**  
-target -> default-html-reports
+## Running Tests
+Run the tests selected by `TestRunner` (currently tag `@pim`):
+```
+mvn clean test
+```
+Choose browser:
+```
+mvn clean test -Dbrowser=chrome-headless
+```
+Choose tags (overrides the tag filter in `TestRunner`):
+```
+mvn clean test -Dcucumber.filter.tags="@login"
+```
+Tests can also be run from the IDE by running `TestRunner` or an individual feature file.
 
-**Cucumber HTML Plugin Reports**  
-target -> cucumber-html-reports > open any html file
+### Re-running Failed Tests
+`TestRunner` writes failed scenarios to `target/rerun.txt`. `FailedTestRunner` reads that file, and both runners are executed during `mvn test`, so failed scenarios are re-run automatically. It can also be run on its own from the IDE. Its report is written to `target/failed-html-report/`.
 
+## Reports
+Generate the Cucumber HTML report with:
+```
+mvn verify
+```
+(or run `verify` from the Maven lifecycle panel in the IDE.)
 
+| Report | Location |
+|---|---|
+| Default Cucumber HTML report | `target/default-html-reports.html` |
+| Cucumber JSON | `target/json-reports/cucumber.json` |
+| Cucumber HTML plugin report | `target/cucumber-html-reports/` (open any `.html` file) |
+| Failed-run report | `target/failed-html-report/` |
 
-## Dockerization
+Screenshots of failed scenarios are attached to the report.
 
+## Docker
+Tests run in a container against a Selenium standalone Chrome container, so the `remote_chrome` browser (`http://localhost:4444`) is required.
 
-The driver should be RemoteWebDriver  
-and url should be http://localhost:4444
-
-Create DockerFile of project in root folder   
-Create Docker Image of project within root folder by following command:
+1. Build the test image from the project root:
 ```
 docker build -t {nameofimage} .
 ```
-
-Run the container for selenium/standalone-chrome-debug:latest in same directory
+2. Start Selenium Chrome:
 ```
-docker run -d -p 4444:4444 -p 7900:7900 --shm-size="2g" selenium/standalone-chrome-debug:latest
+docker run -d -p 4444:4444 -p 7900:7900 --shm-size="2g" selenium/standalone-chrome:latest
 ```
-Run the container of docker image of test project
+3. Run the tests in the test image:
 ```
-docker run -d --network="host" {nameofimage} mvn -f /home/selenium-cucumber-bootcamp/pom.xml clean test -Dbrowser="chrome"
+docker run -d --network="host" {nameofimage} mvn -f /home/selenium-cucumber-bootcamp/pom.xml clean test -Dbrowser="remote_chrome"
 ```
-
-If you see the container Id on the console your test should be run.  
-To see the details of testing:
+4. Follow the output using the container id printed by the previous command:
 ```
-docker logs {containerId}
+docker logs -f {containerId}
 ```
+The browser session can be watched at http://localhost:7900.
 
 
 
