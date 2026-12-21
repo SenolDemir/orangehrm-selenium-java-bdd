@@ -13,7 +13,9 @@ import static io.cucumber.junit.platform.engine.Constants.PLUGIN_PROPERTY_NAME;
 @IncludeEngines("cucumber")
 @SelectClasspathResource("features")
 @ConfigurationParameter(key = GLUE_PROPERTY_NAME, value = "steps")
-@ConfigurationParameter(key = PLUGIN_PROPERTY_NAME, value = "pretty, html:target/default-html-reports.html, json:target/json-reports/cucumber.json, rerun:target/rerun.txt")
-@ConfigurationParameter(key = FILTER_TAGS_PROPERTY_NAME, value = "@pim")
+@ConfigurationParameter(key = PLUGIN_PROPERTY_NAME, value =
+        "pretty, html:target/default-html-reports.html, " +
+        "json:target/json-reports/cucumber.json, rerun:target/rerun.txt")
+@ConfigurationParameter(key = FILTER_TAGS_PROPERTY_NAME, value = "@regression")
 public class TestRunner {
 }

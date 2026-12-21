@@ -1,5 +1,6 @@
 package pages;
 
+import utils.BrowserUtils;
 import utils.Driver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
@@ -25,6 +26,7 @@ public class LoginPage {
 
     public void login(String username, String password)  {
 
+        BrowserUtils.waitForVisibility(usernameInput, 10);
         usernameInput.sendKeys(username);
         passwordInput.sendKeys(password);
         submit.click();

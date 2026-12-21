@@ -8,9 +8,10 @@ import utils.Driver;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import com.github.javafaker.Faker;
 import org.junit.Assert;
 
-public class PIMStepDefs {
+public class PIMSteps {
 
         LoginPage loginPage = new LoginPage();
         PIMPage pimPage = new PIMPage();
@@ -19,6 +20,7 @@ public class PIMStepDefs {
     public void user_login_to_application_with_valid_credentials() {
 
         loginPage.login(ConfigurationReader.get("username"), ConfigurationReader.get("password"));
+        BrowserUtils.waitForUrlContains("dashboard", 10);
         String expectedUrl = "https://opensource-demo.orangehrmlive.com/web/index.php/dashboard/index";
         Assert.assertEquals(expectedUrl, Driver.get().getCurrentUrl());
 
@@ -46,17 +48,18 @@ public class PIMStepDefs {
     @When("User enter employee information")
     public void user_enter_employee_information() {
 
-        pimPage.firstNameInput.sendKeys("Carlos");
-        pimPage.middleNameInput.sendKeys("Morata");
-        pimPage.lastNameInput.sendKeys("Ancoletti");
-        pimPage.submitBtn.click();
-        BrowserUtils.waitFor(5);
+        Faker faker = new Faker();
+        pimPage.firstNameInput.sendKeys(faker.name().firstName());
+        pimPage.middleNameInput.sendKeys(faker.name().firstName());
+        pimPage.lastNameInput.sendKeys(faker.name().lastName());
+        pimPage.submit();
 
     }
 
     @Then("new employee should be added to list")
     public void new_employee_should_be_added_to_list() {
 
+        BrowserUtils.waitForUrlContains("pim/viewPersonalDetails/empNumber", 20);
         String expectedUrl = "https://opensource-demo.orangehrmlive.com/web/index.php/pim/viewPersonalDetails/empNumber";
         Assert.assertTrue(Driver.get().getCurrentUrl().contains(expectedUrl));
     }
@@ -67,7 +70,6 @@ public class PIMStepDefs {
         pimPage.firstNameInput.sendKeys(firstname);
         pimPage.middleNameInput.sendKeys(middlename);
         pimPage.lastNameInput.sendKeys(lastname);
-        pimPage.submitBtn.click();
-        BrowserUtils.waitFor(5);
+        pimPage.submit();
     }
 }

@@ -10,7 +10,7 @@ import io.cucumber.java.en.When;
 import org.junit.Assert;
 import org.openqa.selenium.By;
 
-public class LoginStepDefs {
+public class LoginSteps {
 
     LoginPage loginPage = new LoginPage();
 
@@ -38,6 +38,7 @@ public class LoginStepDefs {
     @Then("user should login to application")
     public void userShouldLoginToApplication() {
 
+        BrowserUtils.waitForUrlContains("dashboard", 10);
         String url = "https://opensource-demo.orangehrmlive.com/web/index.php/dashboard/index";
         Assert.assertEquals(url, Driver.get().getCurrentUrl());
     }
@@ -46,15 +47,14 @@ public class LoginStepDefs {
     public void theUserEnterInvalidAnd(String username, String password) {
 
         loginPage.login(username, password);
-        BrowserUtils.waitFor(5);
 
     }
 
     @Then("the user should not login to app")
     public void theUserShouldNotLoginToApp() {
 
-        String expectedMessage = Driver.get()
-                .findElement(By.xpath("//p[@class='oxd-text oxd-text--p oxd-alert-content-text']"))
+        String expectedMessage = BrowserUtils
+                .waitForVisibility(By.xpath("//p[@class='oxd-text oxd-text--p oxd-alert-content-text']"), 10)
                 .getText();
         Assert.assertEquals(expectedMessage, "Invalid credentials");
 

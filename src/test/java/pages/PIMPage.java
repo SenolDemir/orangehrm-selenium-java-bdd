@@ -1,9 +1,14 @@
 package pages;
 
 import utils.Driver;
+import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+import java.time.Duration;
 
 public class PIMPage extends DashboardPage {
 
@@ -26,5 +31,11 @@ public class PIMPage extends DashboardPage {
 
     @FindBy(xpath = "//button[@type='submit']")
     public WebElement submitBtn;
+
+    public void submit() {
+        new WebDriverWait(Driver.get(), Duration.ofSeconds(10))
+                .until(ExpectedConditions.invisibilityOfElementLocated(By.cssSelector(".oxd-form-loader")));
+        submitBtn.click();
+    }
 
 }

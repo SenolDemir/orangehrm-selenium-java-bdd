@@ -155,6 +155,13 @@ public class BrowserUtils {
     }
 
     /**
+     * waits until the current url contains the given text
+     */
+    public static void waitForUrlContains(String text, int timeout) {
+        new WebDriverWait(Driver.get(), Duration.ofSeconds(timeout)).until(ExpectedConditions.urlContains(text));
+    }
+
+    /**
      * waits for backgrounds processes on the browser to complete
      *
      * @param timeOutInSeconds

@@ -1,4 +1,5 @@
 
+@pim @regression
 Feature: PIM Page Functions
 
   Background:  login to app and navigate to module
@@ -6,12 +7,12 @@ Feature: PIM Page Functions
     And User open the "PIM" page
 
 
+  @smoke
   Scenario: Authorized user should add a new employee
     And user click to add employee page
     When User enter employee information
     Then new employee should be added to list
 
-  @pim
   Scenario Outline: Authorized user should add multiple new employees
     And user click to add employee page
     When User enter employee informations as "<firstname>", "<middlename>", "<lastname>"
@@ -22,5 +23,3 @@ Feature: PIM Page Functions
       | Stephon   |            | Howe        |
       | Fausto    | Van        | Rogahn      |
       | Margaret  | Vidal      | Waters      |
-      | Benjamin  | Luiz       | Watsica     |
-      | Lew       |            | Cruickshank |

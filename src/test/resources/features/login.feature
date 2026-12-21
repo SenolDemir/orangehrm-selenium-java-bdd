@@ -1,7 +1,8 @@
 
+@login @regression
 Feature: Login To Page
 
-  @login
+  @smoke
   Scenario: Users with valid credentials should login to application
     Given navigate to login page
     When the user enter valid "username" and "password"

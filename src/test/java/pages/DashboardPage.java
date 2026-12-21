@@ -7,6 +7,10 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+import java.time.Duration;
 
 public class DashboardPage {
 
@@ -29,7 +33,8 @@ public class DashboardPage {
 
         BrowserUtils.verifyElementDisplayed(By.xpath("//span[text()='" + title + "']"));
         Driver.get().findElement(By.xpath("//span[text()='" + title + "']")).click();
-        BrowserUtils.waitFor(3);
+        new WebDriverWait(Driver.get(), Duration.ofSeconds(10))
+                .until(ExpectedConditions.textToBePresentInElement(pageTitle, title));
         Assert.assertTrue(pageTitle.getText().contains(title));
     }
 }
