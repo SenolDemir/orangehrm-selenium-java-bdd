@@ -14,7 +14,7 @@ pipeline {
     }
 
     environment {
-        COMPOSE = 'docker compose -f docker-compose.grid.yml -p ohrm-${BUILD_NUMBER}'
+        COMPOSE = "docker compose -f docker-compose.grid.yml -p ohrm-${BUILD_NUMBER}"
         BROWSER = "${params.BROWSER}"
     }
 
