@@ -113,14 +113,11 @@ Grid UI: http://localhost:4444. Override the Grid address with `-Dgrid.url=...` 
 ## CI/CD (Jenkins)
 The `Jenkinsfile` builds the Docker image, optionally starts Selenium Grid (`remote_chrome` / `remote_firefox`), runs the tests (failed scenarios are rerun by `FailedTestRunner` inside the same Maven run), and publishes the **Cucumber HTML Report** (HTML Publisher) plus archived artifacts. Failed scenarios mark the build UNSTABLE.
 
-Local Jenkins:
+Local Jenkins (fully preconfigured with Jenkins Configuration as Code in `ci/jenkins.yaml`):
 ```
 docker compose -f ci/docker-compose.jenkins.yml up -d --build
 ```
-1. Open http://localhost:8080 and finish the setup wizard.
-2. Add a *Username with password* credential with ID `orangehrm-login` (the OrangeHRM user and password).
-3. Create a *Pipeline* job using *Pipeline script from SCM* pointing at this repository.
-4. Build with parameters.
+Open http://localhost:8080 (login `admin` / `admin`, override with `JENKINS_ADMIN_USER` / `JENKINS_ADMIN_PASSWORD`). The `orangehrm-login` credential (from `OHRM_USER` / `OHRM_PASS`, default demo values) and the `orangehrm-bdd` pipeline job are created automatically. The job reads the committed code of this project, mounted at `/repo`, so commit before building. The first build only registers the parameters, so use *Build with Parameters* from the second run on.
 
 Credentials are passed as environment variables (`OHRM_USER`, `OHRM_PASS`, optionally `OHRM_URL`), which take precedence over `configuration.properties`.
 
