@@ -37,7 +37,7 @@ public class Driver {
                     driverPool.set(new ChromeDriver());
                     break;
                 case "chrome-headless":
-                    driverPool.set(new ChromeDriver(new ChromeOptions().addArguments("--headless")));
+                    driverPool.set(new ChromeDriver(new ChromeOptions().addArguments("--headless=new", "--no-sandbox", "--disable-dev-shm-usage", "--window-size=1920,1080")));
                     break;
                 case "firefox":
                     driverPool.set(new FirefoxDriver());
@@ -61,30 +61,37 @@ public class Driver {
                     driverPool.set(new SafariDriver());
                     break;
                 case "remote_chrome":
-                    ChromeOptions chromeOptions = new ChromeOptions();
-                    chromeOptions.addArguments("--no-sandbox");
-                    chromeOptions.addArguments("--disable-dev-shm-usage");
-                    // Showing a test name instead of the session id in the Grid UI
-                    chromeOptions.setCapability("se:name", "My simple test");
-                    chromeOptions.setCapability("se:sampleMetadata", "Sample metadata value");
-
-                    try {
-                        driverPool.set(new RemoteWebDriver(new URL("http://localhost:4444"),chromeOptions));
-                        // above URL is ec2 machine with docker-grid
-                        // http://3.238.26.132:4444/
-                        // for running tests in local machine with Selenium Grid
-                        // http://localhost:4444/wd/hub
-                    } catch (MalformedURLException e) {
-                        e.printStackTrace();
-                    }
+                case "remote_firefox":
+                    driverPool.set(createRemoteDriver(browser));
                     break;
-
+                default:
+                    throw new WebDriverException("Unsupported browser: " + browser);
             }
         }
         return driverPool.get();
     }
+    private static WebDriver createRemoteDriver(String browser) {
+        String gridUrl = System.getProperty("grid.url") != null ? System.getProperty("grid.url")
+                : System.getenv("GRID_URL") != null ? System.getenv("GRID_URL") : "http://localhost:4444";
+        try {
+            if (browser.equals("remote_firefox")) {
+                FirefoxOptions options = new FirefoxOptions();
+                options.setCapability("se:name", "OrangeHRM BDD");
+                return new RemoteWebDriver(new URL(gridUrl), options);
+            }
+            ChromeOptions options = new ChromeOptions();
+            options.addArguments("--no-sandbox", "--disable-dev-shm-usage", "--window-size=1920,1080");
+            options.setCapability("se:name", "OrangeHRM BDD");
+            return new RemoteWebDriver(new URL(gridUrl), options);
+        } catch (MalformedURLException e) {
+            throw new WebDriverException("Invalid grid URL: " + gridUrl, e);
+        }
+    }
+
     public static void closeDriver() {
-        driverPool.get().quit();
-        driverPool.remove();
+        if (driverPool.get() != null) {
+            driverPool.get().quit();
+            driverPool.remove();
+        }
     }
 }

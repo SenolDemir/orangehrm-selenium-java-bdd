@@ -92,27 +92,37 @@ mvn verify
 Screenshots of failed scenarios are attached to the report.
 
 ## Docker
-Tests run in a container against a Selenium standalone Chrome container, so the `remote_chrome` browser (`http://localhost:4444`) is required.
+The image runs `mvn verify` (default `-Dbrowser=remote_chrome`, so it needs a Selenium Grid, see below) and writes the report to `target/cucumber-html-reports/`.
 
-1. Build the test image from the project root:
 ```
-docker build -t {nameofimage} .
+docker build -t orangehrm-bdd .
+docker run -d -p 4444:4444 --shm-size=2g selenium/standalone-chromium:latest
+docker run --rm -v "$PWD/target:/home/selenium-cucumber-bootcamp/target" orangehrm-bdd
 ```
-2. Start Selenium Chrome:
-```
-docker run -d -p 4444:4444 -p 7900:7900 --shm-size="2g" selenium/standalone-chrome:latest
-```
-3. Run the tests in the test image:
-```
-docker run -d --network="host" {nameofimage} mvn -f /home/selenium-cucumber-bootcamp/pom.xml clean test -Dbrowser="remote_chrome"
-```
-4. Follow the output using the container id printed by the previous command:
-```
-docker logs -f {containerId}
-```
-The browser session can be watched at http://localhost:7900.
+`GRID_URL` defaults to `http://host.docker.internal:4444`.
 
+### With Selenium Grid
+```
+docker compose -f docker-compose.grid.yml up -d --wait selenium-hub chrome firefox
+docker compose -f docker-compose.grid.yml --profile tests up --build --abort-on-container-exit tests
+BROWSER=remote_firefox docker compose -f docker-compose.grid.yml --profile tests up --build tests
+docker compose -f docker-compose.grid.yml down -v
+```
+Grid UI: http://localhost:4444. Override the Grid address with `-Dgrid.url=...` or `GRID_URL`.
 
+## CI/CD (Jenkins)
+The `Jenkinsfile` builds the Docker image, optionally starts Selenium Grid (`remote_chrome` / `remote_firefox`), runs the tests (failed scenarios are rerun by `FailedTestRunner` inside the same Maven run), and publishes the **Cucumber HTML Report** (HTML Publisher) plus archived artifacts. Failed scenarios mark the build UNSTABLE.
+
+Local Jenkins:
+```
+docker compose -f ci/docker-compose.jenkins.yml up -d --build
+```
+1. Open http://localhost:8080 and finish the setup wizard.
+2. Add a *Username with password* credential with ID `orangehrm-login` (the OrangeHRM user and password).
+3. Create a *Pipeline* job using *Pipeline script from SCM* pointing at this repository.
+4. Build with parameters.
+
+Credentials are passed as environment variables (`OHRM_USER`, `OHRM_PASS`, optionally `OHRM_URL`), which take precedence over `configuration.properties`.
 
 ## License
 

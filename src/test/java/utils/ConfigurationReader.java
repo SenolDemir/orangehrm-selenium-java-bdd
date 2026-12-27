@@ -19,7 +19,18 @@ public class ConfigurationReader {
         }
     }
 
+    // Precedence: system property -> environment variable (CI) -> configuration.properties
     public static String get(String keyName) {
+        String fromSystem = System.getProperty(keyName);
+        if (fromSystem != null && !fromSystem.isBlank()) return fromSystem;
+        String envName = switch (keyName) {
+            case "url" -> "OHRM_URL";
+            case "username" -> "OHRM_USER";
+            case "password" -> "OHRM_PASS";
+            default -> null;
+        };
+        String fromEnv = envName == null ? null : System.getenv(envName);
+        if (fromEnv != null && !fromEnv.isBlank()) return fromEnv;
         return properties.getProperty(keyName);
     }
 }

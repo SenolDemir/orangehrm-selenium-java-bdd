@@ -1,0 +1,7 @@
+workflow-aggregator
+git
+docker-workflow
+htmlpublisher
+credentials-binding
+junit
+timestamper
