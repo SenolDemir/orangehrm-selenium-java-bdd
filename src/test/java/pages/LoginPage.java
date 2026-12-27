@@ -24,6 +24,17 @@ public class LoginPage {
     public WebElement submit;
 
 
+    @FindBy(css = ".oxd-userdropdown-tab")
+    public WebElement userDropdown;
+
+    @FindBy(xpath = "//a[text()='Logout']")
+    public WebElement logoutLink;
+
+    public void logout() {
+        BrowserUtils.waitForClickablility(userDropdown, 10).click();
+        BrowserUtils.waitForClickablility(logoutLink, 10).click();
+    }
+
     public void login(String username, String password)  {
 
         BrowserUtils.waitForVisibility(usernameInput, 10);

@@ -32,6 +32,27 @@ public class PIMPage extends DashboardPage {
     @FindBy(xpath = "//button[@type='submit']")
     public WebElement submitBtn;
 
+    public static final String EMPLOYEE_ID_XPATH =
+            "//label[text()='Employee Id']/ancestor::div[contains(@class,'oxd-input-group')]//input";
+
+    @FindBy(css = ".oxd-table-filter-header-options .--toggle button")
+    public WebElement filterToggleBtn;
+
+    @FindBy(xpath = EMPLOYEE_ID_XPATH)
+    public WebElement employeeIdInput;
+
+    @FindBy(xpath = "//button[@type='submit' and normalize-space()='Search']")
+    public WebElement searchBtn;
+
+    public void searchById(String id) {
+        employeeIdInput.sendKeys(id);
+        searchBtn.click();
+    }
+
+    public By resultRow(String id) {
+        return By.xpath("//div[contains(@class,'oxd-table-card')][.//div[text()='" + id + "']]");
+    }
+
     public void submit() {
         new WebDriverWait(Driver.get(), Duration.ofSeconds(10))
                 .until(ExpectedConditions.invisibilityOfElementLocated(By.cssSelector(".oxd-form-loader")));

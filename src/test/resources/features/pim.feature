@@ -1,5 +1,5 @@
 
-@pim @regression
+@ui02 @pim @regression
 Feature: PIM Page Functions
 
   Background:  login to app and navigate to module
@@ -23,3 +23,18 @@ Feature: PIM Page Functions
       | Stephon   |            | Howe        |
       | Fausto    | Van        | Rogahn      |
       | Margaret  | Vidal      | Waters      |
+
+  Scenario: Authorized user should search an existing employee
+    And user click to add employee page
+    And User enter employee information
+    And new employee should be added to list
+    When User search the added employee by id
+    Then the added employee should be listed in search results
+
+  Scenario: Authorized user should delete an existing employee
+    And user click to add employee page
+    And User enter employee information
+    And new employee should be added to list
+    And User search the added employee by id
+    When User delete the found employee
+    Then the added employee should no longer be found

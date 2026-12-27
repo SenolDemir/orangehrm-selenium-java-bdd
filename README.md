@@ -46,7 +46,7 @@ src/test
 Recommended IntelliJ IDEA plugins: **Cucumber for Java** and **Gherkin** (both from JetBrains).
 
 ## Configuration
-`src/test/resources/configuration.properties`:
+`configuration.properties`:
 
 | Key | Description |
 |---|---|

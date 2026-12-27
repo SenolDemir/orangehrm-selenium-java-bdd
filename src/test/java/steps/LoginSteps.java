@@ -43,6 +43,36 @@ public class LoginSteps {
         Assert.assertEquals(url, Driver.get().getCurrentUrl());
     }
 
+    @When("the user submits the login form without credentials")
+    public void theUserSubmitsTheLoginFormWithoutCredentials() {
+
+        BrowserUtils.waitForClickablility(loginPage.submit, 10).click();
+    }
+
+    @Then("required messages should be displayed for username and password")
+    public void requiredMessagesShouldBeDisplayed() {
+
+        By error = By.cssSelector(".oxd-input-field-error-message");
+        BrowserUtils.waitForVisibility(error, 10);
+        java.util.List<String> messages = BrowserUtils.getElementsText(error);
+        Assert.assertEquals(java.util.Arrays.asList("Required", "Required"), messages);
+        Assert.assertTrue(Driver.get().getCurrentUrl().contains("auth/login"));
+    }
+
+    @When("the user logs out")
+    public void theUserLogsOut() {
+
+        loginPage.logout();
+    }
+
+    @Then("the user should be redirected to login page")
+    public void theUserShouldBeRedirectedToLoginPage() {
+
+        BrowserUtils.waitForUrlContains("auth/login", 10);
+        BrowserUtils.waitForVisibility(loginPage.usernameInput, 10);
+        Assert.assertTrue(Driver.get().getCurrentUrl().contains("auth/login"));
+    }
+
     @When("the user enter invalid {string} and {string}")
     public void theUserEnterInvalidAnd(String username, String password) {
 
