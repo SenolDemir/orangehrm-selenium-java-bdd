@@ -16,75 +16,69 @@ import java.net.URL;
 
 public class Driver {
 
-
-
     private Driver() {
     }
-    // InheritableThreadLocal  --> this is like a container, bag, pool.
-    // in this pool we can have separate objects for each thread
-    // for each thread, in InheritableThreadLocal we can have separate object for that thread
-    // driver class will provide separate webdriver object per thread
-    private static InheritableThreadLocal<WebDriver> driverPool = new InheritableThreadLocal<>();
-    public static WebDriver get(){
-        //if this thread doesn't have driver - create it and add to pool
+
+    // one WebDriver per thread
+    private static final ThreadLocal<WebDriver> driverPool = new ThreadLocal<>();
+
+    public static WebDriver get() {
         if (driverPool.get() == null) {
-//            if we pass the driver from terminal then use that one
-//           if we do not pass the driver from terminal then use the one properties file
-            String browser = System
-                    .getProperty("browser") != null ? browser = System.getProperty("browser") : ConfigurationReader.get("browser");
-            switch (browser) {
-                case "chrome":
-                    driverPool.set(new ChromeDriver());
-                    break;
-                case "chrome-headless":
-                    driverPool.set(new ChromeDriver(new ChromeOptions().addArguments("--headless=new", "--no-sandbox", "--disable-dev-shm-usage", "--window-size=1920,1080")));
-                    break;
-                case "firefox":
-                    driverPool.set(new FirefoxDriver());
-                    break;
-                case "firefox-headless":
-                    driverPool.set(new FirefoxDriver(new FirefoxOptions().addArguments("--headless")));
-                    break;
-                case "ie":
-                    if (!System.getProperty("os.name").toLowerCase().contains("windows"))
-                        throw new WebDriverException("Your OS doesn't support Internet Explorer");
-                    driverPool.set(new InternetExplorerDriver());
-                    break;
-                case "edge":
-                    if (!System.getProperty("os.name").toLowerCase().contains("windows"))
-                        throw new WebDriverException("Your OS doesn't support Edge");
-                    driverPool.set(new EdgeDriver());
-                    break;
-                case "safari":
-                    if (!System.getProperty("os.name").toLowerCase().contains("mac"))
-                        throw new WebDriverException("Your OS doesn't support Safari");
-                    driverPool.set(new SafariDriver());
-                    break;
-                case "remote_chrome":
-                case "remote_firefox":
-                    driverPool.set(createRemoteDriver(browser));
-                    break;
-                default:
-                    throw new WebDriverException("Unsupported browser: " + browser);
-            }
+            // -Dbrowser from terminal wins over the properties file
+            String browser = System.getProperty("browser", ConfigurationReader.get("browser"));
+            driverPool.set(createDriver(browser));
         }
         return driverPool.get();
     }
+
+    private static WebDriver createDriver(String browser) {
+        switch (browser) {
+            case "chrome":
+                return new ChromeDriver();
+            case "chrome-headless":
+                return new ChromeDriver(new ChromeOptions().addArguments("--headless=new", "--no-sandbox", "--disable-dev-shm-usage", "--window-size=1920,1080"));
+            case "firefox":
+                return new FirefoxDriver();
+            case "firefox-headless":
+                return new FirefoxDriver(new FirefoxOptions().addArguments("--headless"));
+            case "ie":
+                requireOs("windows", "Internet Explorer");
+                return new InternetExplorerDriver();
+            case "edge":
+                requireOs("windows", "Edge");
+                return new EdgeDriver();
+            case "safari":
+                requireOs("mac", "Safari");
+                return new SafariDriver();
+            case "remote_chrome":
+            case "remote_firefox":
+                return createRemoteDriver(browser);
+            default:
+                throw new WebDriverException("Unsupported browser: " + browser);
+        }
+    }
+
+    private static void requireOs(String os, String browserName) {
+        if (!System.getProperty("os.name").toLowerCase().contains(os))
+            throw new WebDriverException("Your OS doesn't support " + browserName);
+    }
+
     private static WebDriver createRemoteDriver(String browser) {
-        String gridUrl = System.getProperty("grid.url") != null ? System.getProperty("grid.url")
-                : System.getenv("GRID_URL") != null ? System.getenv("GRID_URL") : "http://localhost:4444";
+        String seleniumUrl = System.getProperty("selenium.url") != null ? System.getProperty("selenium.url")
+                : System.getenv("SELENIUM_URL") != null ? System.getenv("SELENIUM_URL") : "http://localhost:4444";
         try {
             if (browser.equals("remote_firefox")) {
                 FirefoxOptions options = new FirefoxOptions();
+                options.addArguments("--width=1920", "--height=1080");
                 options.setCapability("se:name", "OrangeHRM BDD");
-                return new RemoteWebDriver(new URL(gridUrl), options);
+                return new RemoteWebDriver(new URL(seleniumUrl), options);
             }
             ChromeOptions options = new ChromeOptions();
             options.addArguments("--no-sandbox", "--disable-dev-shm-usage", "--window-size=1920,1080");
             options.setCapability("se:name", "OrangeHRM BDD");
-            return new RemoteWebDriver(new URL(gridUrl), options);
+            return new RemoteWebDriver(new URL(seleniumUrl), options);
         } catch (MalformedURLException e) {
-            throw new WebDriverException("Invalid grid URL: " + gridUrl, e);
+            throw new WebDriverException("Invalid Selenium URL: " + seleniumUrl, e);
         }
     }
 

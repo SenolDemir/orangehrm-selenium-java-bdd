@@ -9,12 +9,12 @@ pipeline {
     }
 
     parameters {
-        choice(name: 'BROWSER', choices: ['remote_chrome', 'remote_firefox'],
-               description: 'Browser node on the Selenium Grid started by docker compose')
+        choice(name: 'BROWSER', choices: ['chrome', 'firefox'],
+               description: 'Browser of the selenium/standalone-* container started by docker compose')
     }
 
     environment {
-        COMPOSE = "docker compose -f docker-compose.grid.yml -p ohrm-${BUILD_NUMBER}"
+        COMPOSE = "docker compose -p ohrm-${BUILD_NUMBER}"
         BROWSER = "${params.BROWSER}"
     }
 
@@ -27,8 +27,8 @@ pipeline {
             steps { sh 'docker build -t orangehrm-bdd:${BUILD_NUMBER} .' }
         }
 
-        stage('Start Selenium Grid') {
-            steps { sh '${COMPOSE} up -d --wait selenium-hub chrome firefox' }
+        stage('Start Selenium') {
+            steps { sh '${COMPOSE} up -d --wait selenium' }
         }
 
         stage('Run tests') {
@@ -62,12 +62,11 @@ def runTests() {
         // Credentials stay in env vars (masked in the log); never passed as -D args
         sh """
             C=ohrm-tests-\${BUILD_NUMBER}
-            D=/home/selenium-cucumber-bootcamp
-            NET=""
-            case "\${BROWSER}" in remote_*) NET="--network ohrm-\${BUILD_NUMBER}_default -e GRID_URL=http://selenium-hub:4444";; esac
+            D=/app
             docker rm -f \$C >/dev/null 2>&1 || true
-            docker create --name \$C --shm-size=2g \$NET -e OHRM_USER -e OHRM_PASS --entrypoint mvn \
-              orangehrm-bdd:\${BUILD_NUMBER} -B clean verify -Dbrowser=\${BROWSER}
+            docker create --name \$C --network ohrm-\${BUILD_NUMBER}_default \
+              -e SELENIUM_URL=http://selenium:4444 -e BROWSER -e OHRM_USER -e OHRM_PASS \
+              orangehrm-bdd:\${BUILD_NUMBER}
             # mvn exits non-zero when scenarios fail (cucumber-reporting); still copy the report out
             docker start -a \$C || echo "mvn exited with failures"
             rm -rf target && mkdir -p target

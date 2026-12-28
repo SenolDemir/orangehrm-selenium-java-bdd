@@ -1,16 +1,17 @@
 FROM maven:3.9.9-eclipse-temurin-21
 
-WORKDIR /home/selenium-cucumber-bootcamp
+WORKDIR /app
 
 # Pre-fetch dependencies so they are cached in this layer
 COPY pom.xml .
 RUN mvn -B -q dependency:go-offline
 
+# configuration.properties lives in src/test/resources
 COPY src ./src
 
-# Runs the tests (no "clean": target/ may be a bind mount) and generates the Cucumber HTML report in target/cucumber-html-reports
-ENTRYPOINT ["mvn", "-B", "verify"]
+COPY docker-entrypoint.sh /usr/local/bin/
+RUN sed -i 's/\r$//' /usr/local/bin/docker-entrypoint.sh \
+    && chmod +x /usr/local/bin/docker-entrypoint.sh
 
-# No browser in the image (Google Chrome has no arm64 build): tests drive a Selenium Grid
-ENV GRID_URL=http://host.docker.internal:4444
-CMD ["-Dbrowser=remote_chrome"]
+# No browser in the image: tests drive a selenium/standalone-* container (SELENIUM_URL)
+ENTRYPOINT ["docker-entrypoint.sh"]

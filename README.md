@@ -55,7 +55,7 @@ Recommended IntelliJ IDEA plugins: **Cucumber for Java** and **Gherkin** (both f
 | `username` / `password` | Credentials used by the tests |
 
 The browser can be overridden from the command line with `-Dbrowser=<value>`.  
-Supported values: `chrome`, `chrome-headless`, `firefox`, `firefox-headless`, `edge` (Windows only), `ie` (Windows only), `safari` (macOS only), `remote_chrome` (Selenium at `http://localhost:4444`).
+Supported values: `chrome`, `chrome-headless`, `firefox`, `firefox-headless`, `edge` (Windows only), `ie` (Windows only), `safari` (macOS only), `remote_chrome` / `remote_firefox` (Selenium at `http://localhost:4444`, override with `-Dselenium.url=...` or `SELENIUM_URL`).
 
 ## Running Tests
 Run the tests selected by `TestRunner` (currently tag `@pim`):
@@ -92,26 +92,20 @@ mvn verify
 Screenshots of failed scenarios are attached to the report.
 
 ## Docker
-The image runs `mvn verify` (default `-Dbrowser=remote_chrome`, so it needs a Selenium Grid, see below) and writes the report to `target/cucumber-html-reports/`.
+Tests run in a Maven container (`Dockerfile`) against a `selenium/standalone-chrome` or `standalone-firefox` container. `docker-entrypoint.sh` waits for Selenium (`SELENIUM_URL`), then runs `mvn verify -Dbrowser=remote_$BROWSER`. Extra arguments are passed to Maven. The report is written to `target/cucumber-html-reports/`.
 
 ```
-docker build -t orangehrm-bdd .
-docker run -d -p 4444:4444 --shm-size=2g selenium/standalone-chromium:latest
-docker run --rm -v "$PWD/target:/home/selenium-cucumber-bootcamp/target" orangehrm-bdd
+docker compose up --build --abort-on-container-exit tests
+BROWSER=firefox docker compose up --build --abort-on-container-exit tests
+docker compose down -v
 ```
-`GRID_URL` defaults to `http://host.docker.internal:4444`.
-
-### With Selenium Grid
-```
-docker compose -f docker-compose.grid.yml up -d --wait selenium-hub chrome firefox
-docker compose -f docker-compose.grid.yml --profile tests up --build --abort-on-container-exit tests
-BROWSER=remote_firefox docker compose -f docker-compose.grid.yml --profile tests up --build tests
-docker compose -f docker-compose.grid.yml down -v
-```
-Grid UI: http://localhost:4444. Override the Grid address with `-Dgrid.url=...` or `GRID_URL`.
+- `BROWSER` is `chrome` (default) or `firefox`. The Selenium image tag defaults to `4.55.0-20261212` and can be overridden with `SELENIUM_TAG`.
+- Watch the browser at http://localhost:7900 (noVNC).
+- `selenium/standalone-chrome` is amd64 only. On Apple Silicon use `firefox`, or run Selenium as `selenium/standalone-chromium` and point `SELENIUM_URL` to it.
+- Without compose: `docker run -d -p 4444:4444 --shm-size=2g selenium/standalone-chrome:4.55.0-20261212`, then run the tests locally with `-Dbrowser=remote_chrome`.
 
 ## CI/CD (Jenkins)
-The `Jenkinsfile` builds the Docker image, optionally starts Selenium Grid (`remote_chrome` / `remote_firefox`), runs the tests (failed scenarios are rerun by `FailedTestRunner` inside the same Maven run), and publishes the **Cucumber HTML Report** (HTML Publisher) plus archived artifacts. Failed scenarios mark the build UNSTABLE.
+The `Jenkinsfile` builds the Docker image, starts the Selenium standalone container (`chrome` / `firefox`), runs the tests (failed scenarios are rerun by `FailedTestRunner` inside the same Maven run), and publishes the **Cucumber HTML Report** (HTML Publisher) plus archived artifacts. Failed scenarios mark the build UNSTABLE.
 
 Local Jenkins (fully preconfigured with Jenkins Configuration as Code in `ci/jenkins.yaml`):
 ```
