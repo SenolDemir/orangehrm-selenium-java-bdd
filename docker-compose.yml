@@ -1,0 +1,27 @@
+services:
+  selenium:
+    image: selenium/standalone-${BROWSER:-chrome}:${SELENIUM_TAG:-4.55.0-20261212}
+    shm_size: 2gb
+    ports:
+      - "4444:4444"
+      - "7900:7900"
+    healthcheck:
+      test: ["CMD", "/opt/bin/check-grid.sh", "--host", "0.0.0.0", "--port", "4444"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Start with: docker compose up --build --abort-on-container-exit tests
+  tests:
+    build: .
+    environment:
+      SELENIUM_URL: http://selenium:4444
+      BROWSER: ${BROWSER:-chrome}
+      OHRM_URL:
+      OHRM_USER:
+      OHRM_PASS:
+    volumes:
+      - ./target:/app/target
+    depends_on:
+      selenium:
+        condition: service_healthy
