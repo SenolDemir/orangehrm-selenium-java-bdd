@@ -14,8 +14,11 @@ pipeline {
     }
 
     environment {
-        COMPOSE = "docker compose -p ohrm-${BUILD_NUMBER}"
+        COMPOSE = "docker compose -p ohrm-${BUILD_NUMBER} -f docker-compose.yml"
         BROWSER = "${params.BROWSER}"
+        // Random host ports so CI builds never clash with a local grid on 4444/7900
+        SELENIUM_PORT = '4444'
+        VNC_PORT = '7900'
     }
 
     stages {
