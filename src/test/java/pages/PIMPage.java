@@ -29,7 +29,7 @@ public class PIMPage extends DashboardPage {
     @FindBy(xpath = "//input[@name='lastName']")
     public WebElement lastNameInput;
 
-    @FindBy(xpath = "//button[@type='submit']")
+    @FindBy(xpath = "//button[@type='submit' and normalize-space()='Save']")
     public WebElement submitBtn;
 
     public static final String EMPLOYEE_ID_XPATH =
@@ -54,8 +54,8 @@ public class PIMPage extends DashboardPage {
     }
 
     public void submit() {
-        new WebDriverWait(Driver.get(), Duration.ofSeconds(10))
-                .until(ExpectedConditions.invisibilityOfElementLocated(By.cssSelector(".oxd-form-loader")));
+//        new WebDriverWait(Driver.get(), Duration.ofSeconds(10))
+//                .until(ExpectedConditions.invisibilityOfElementLocated(By.cssSelector(".oxd-form-loader")));
         submitBtn.click();
     }
 

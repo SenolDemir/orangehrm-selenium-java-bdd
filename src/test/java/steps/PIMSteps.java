@@ -92,8 +92,18 @@ public class PIMSteps {
 
         pimPage.navigateToPage("PIM");
         BrowserUtils.waitForUrlContains("pim/viewEmployeeList", 10);
-        BrowserUtils.waitForClickablility(pimPage.filterToggleBtn, 10).click();
-        BrowserUtils.waitForVisibility(By.xpath(PIMPage.EMPLOYEE_ID_XPATH), 10);
+
+        // The search filter panel is expanded by default on the Employee List page.
+        // Only toggle it open if the Employee Id field isn't already visible, otherwise
+        // clicking the toggle would collapse an already-open panel and hide the field.
+        By employeeIdLocator = By.xpath(PIMPage.EMPLOYEE_ID_XPATH);
+        boolean employeeIdVisible = Driver.get().findElements(employeeIdLocator).stream()
+                .anyMatch(WebElement::isDisplayed);
+        if (!employeeIdVisible) {
+            BrowserUtils.waitForClickablility(pimPage.filterToggleBtn, 10).click();
+        }
+
+        BrowserUtils.waitForVisibility(employeeIdLocator, 10);
         pimPage.searchById(employeeId);
     }
 

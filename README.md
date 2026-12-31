@@ -6,6 +6,7 @@
 ![Cucumber](https://img.shields.io/badge/Cucumber-8.1.0-23D96C?logo=cucumber&logoColor=white)
 ![JUnit](https://img.shields.io/badge/JUnit-4.13.2-25A162?logo=junit5&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+![Jenkins](https://img.shields.io/badge/Jenkins-D24939?logo=jenkins&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 
@@ -13,7 +14,8 @@ UI test automation for the [OrangeHRM demo app](https://opensource-demo.orangehr
 
 ## Tech Stack
 - Java 21, Maven
-- Selenium WebDriver, Cucumber (BDD), JUnit Platform Suite (runners) and JUnit assertions
+- Selenium WebDriver, Cucumber (BDD)
+- JUnit Platform Suite (runners) and JUnit assertions
 - JavaFaker for test data
 - maven-cucumber-reporting for HTML reports
 - Design: Page Object Model, Singleton-style thread-local `Driver`
@@ -103,17 +105,23 @@ docker compose down -v
 - Watch the browser at http://localhost:7900 (noVNC).
 - `selenium/standalone-chrome` is amd64 only. On Apple Silicon use `firefox`, or run Selenium as `selenium/standalone-chromium` and point `SELENIUM_URL` to it.
 - Without compose: `docker run -d -p 4444:4444 --shm-size=2g selenium/standalone-chrome:4.55.0-20261212`, then run the tests locally with `-Dbrowser=remote_chrome`.
+- Names: compose project `orangehrm-selenium-java-bdd` (folder name), so containers are `orangehrm-selenium-java-bdd-selenium-1` and `...-tests-1`, and the test image is `orangehrm-selenium-java-bdd-tests`.
 
 ## CI/CD (Jenkins)
 The `Jenkinsfile` builds the Docker image, starts the Selenium standalone container (`chrome` / `firefox`), runs the tests (failed scenarios are rerun by `FailedTestRunner` inside the same Maven run), and publishes the **Cucumber HTML Report** (HTML Publisher) plus archived artifacts. Failed scenarios mark the build UNSTABLE.
 
-Local Jenkins (fully preconfigured with Jenkins Configuration as Code in `ci/jenkins.yaml`):
+Local Jenkins (fully preconfigured with Jenkins Configuration as Code in `jenkins/jenkins.yaml`; its `Dockerfile` and `plugins.txt` live in `jenkins/` too):
 ```
-docker compose -f ci/docker-compose.jenkins.yml up -d --build
+cp jenkins/.env.example jenkins/.env   # then edit the values
+docker compose -f jenkins/docker-compose-jenkins.yml --env-file jenkins/.env up -d --build
 ```
-Open http://localhost:8080 (login `admin` / `admin`, override with `JENKINS_ADMIN_USER` / `JENKINS_ADMIN_PASSWORD`). The `orangehrm-login` credential (from `OHRM_USER` / `OHRM_PASS`, default demo values) and the `orangehrm-bdd` pipeline job are created automatically. The job reads the committed code of this project, mounted at `/repo`, so commit before building. The first build only registers the parameters, so use *Build with Parameters* from the second run on.
+Open http://localhost:8080 (login from `JENKINS_ADMIN_USER` / `JENKINS_ADMIN_PASSWORD` in `jenkins/.env`). The `orangehrm-login` credential (from `OHRM_USER` / `OHRM_PASS`) and the `orangehrm-bdd` pipeline job are created automatically. The job reads the committed code of this project, mounted at `/repo`, so commit before building. The first build only registers the parameters, so use *Build with Parameters* from the second run on.
 
 Credentials are passed as environment variables (`OHRM_USER`, `OHRM_PASS`, optionally `OHRM_URL`), which take precedence over `configuration.properties`.
+
+Docker names:
+- Jenkins: image `orangehrm-jenkins` (built from `jenkins/Dockerfile`, based on `jenkins/jenkins:lts-jdk21`), compose project `orangehrm-jenkins`, container `orangehrm-jenkins-jenkins-1`, volume `orangehrm-jenkins_jenkins_home`.
+- Per build `N` (set in the `Jenkinsfile`, removed after the build): project `ohrm-N` (container `ohrm-N-selenium-1`, network `ohrm-N_default`), test container `ohrm-tests-N`, test image `orangehrm-bdd:N`.
 
 ## License
 

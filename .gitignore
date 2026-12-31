@@ -20,3 +20,5 @@ target/
 
 ### Mac OS ###
 .DS_Store
+# Jenkins local secrets
+jenkins/.env
