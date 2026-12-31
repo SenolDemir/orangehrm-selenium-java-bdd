@@ -105,6 +105,7 @@ docker compose down -v
 - Watch the browser at http://localhost:7900 (noVNC).
 - `selenium/standalone-chrome` is amd64 only. On Apple Silicon use `firefox`, or run Selenium as `selenium/standalone-chromium` and point `SELENIUM_URL` to it.
 - Without compose: `docker run -d -p 4444:4444 --shm-size=2g selenium/standalone-chrome:4.55.0-20261212`, then run the tests locally with `-Dbrowser=remote_chrome`.
+- Names: compose project `orangehrm-selenium-java-bdd` (folder name), so containers are `orangehrm-selenium-java-bdd-selenium-1` and `...-tests-1`, and the test image is `orangehrm-selenium-java-bdd-tests`.
 
 ## CI/CD (Jenkins)
 The `Jenkinsfile` builds the Docker image, starts the Selenium standalone container (`chrome` / `firefox`), runs the tests (failed scenarios are rerun by `FailedTestRunner` inside the same Maven run), and publishes the **Cucumber HTML Report** (HTML Publisher) plus archived artifacts. Failed scenarios mark the build UNSTABLE.
@@ -117,6 +118,10 @@ docker compose -f jenkins/docker-compose-jenkins.yml --env-file jenkins/.env up 
 Open http://localhost:8080 (login from `JENKINS_ADMIN_USER` / `JENKINS_ADMIN_PASSWORD` in `jenkins/.env`). The `orangehrm-login` credential (from `OHRM_USER` / `OHRM_PASS`) and the `orangehrm-bdd` pipeline job are created automatically. The job reads the committed code of this project, mounted at `/repo`, so commit before building. The first build only registers the parameters, so use *Build with Parameters* from the second run on.
 
 Credentials are passed as environment variables (`OHRM_USER`, `OHRM_PASS`, optionally `OHRM_URL`), which take precedence over `configuration.properties`.
+
+Docker names:
+- Jenkins: image `orangehrm-jenkins` (built from `jenkins/Dockerfile`, based on `jenkins/jenkins:lts-jdk21`), compose project `orangehrm-jenkins`, container `orangehrm-jenkins-jenkins-1`, volume `orangehrm-jenkins_jenkins_home`.
+- Per build `N` (set in the `Jenkinsfile`, removed after the build): project `ohrm-N` (container `ohrm-N-selenium-1`, network `ohrm-N_default`), test container `ohrm-tests-N`, test image `orangehrm-bdd:N`.
 
 ## License
 
